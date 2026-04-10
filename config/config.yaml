@@ -10,11 +10,26 @@ data:
     - XLV
     - XLI
   fred_indicators:
-    - CPIAUCSL      # CPI Inflation
-    - FEDFUNDS      # Federal Funds Rate
-    - UNRATE        # Unemployment Rate
-    - GDP           # Gross Domestic Product
-    - M2SL          # M2 Money Supply
+    CPIAUCSL:
+      name: Consumer Price Index
+      frequency: monthly
+      unit: index_1982_84_100
+    FEDFUNDS:
+      name: Federal Funds Rate
+      frequency: monthly
+      unit: percent
+    UNRATE:
+      name: Unemployment Rate
+      frequency: monthly
+      unit: percent
+    GDP:
+      name: Gross Domestic Product
+      frequency: quarterly
+      unit: billions_usd
+    M2SL:
+      name: M2 Money Supply
+      frequency: monthly
+      unit: billions_usd
   start_date: "2010-01-01"
 
 model:
