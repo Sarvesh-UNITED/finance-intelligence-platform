@@ -1,0 +1,30 @@
+project:
+  name: Finance Intelligence Platform
+  version: 1.0.0
+
+data:
+  tickers:
+    - XLF
+    - XLE
+    - XLK
+    - XLV
+    - XLI
+  fred_indicators:
+    - CPIAUCSL      # CPI Inflation
+    - FEDFUNDS      # Federal Funds Rate
+    - UNRATE        # Unemployment Rate
+    - GDP           # Gross Domestic Product
+    - M2SL          # M2 Money Supply
+  start_date: "2010-01-01"
+
+model:
+  embedding_model: sentence-transformers/all-MiniLM-L6-v2
+  llm_model: mistralai/Mistral-7B-Instruct-v0.2
+  chunk_size: 500
+  chunk_overlap: 50
+
+database:
+  path: data/processed/finance.db
+
+vector_store:
+  path: data/processed/chroma_db
