@@ -34,7 +34,7 @@ data:
 
 model:
   embedding_model: sentence-transformers/all-MiniLM-L6-v2
-  llm_model: mistralai/Mistral-7B-Instruct-v0.2
+  llm_model: llama-3.3-70b-versatile
   chunk_size: 500
   chunk_overlap: 50
 

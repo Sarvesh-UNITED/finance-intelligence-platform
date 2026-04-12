@@ -52,6 +52,7 @@ def load_env_variables() -> dict:
         dict: Dictionary with the following keys:
             - ``fred_api_key`` (str): API key for the FRED data service.
             - ``huggingface_api_token`` (str): Token for the HuggingFace Hub.
+            - ``groq_api_key`` (str): API key for the Groq inference service.
 
     Raises:
         ValueError: If any required environment variable is missing or empty.
@@ -66,6 +67,7 @@ def load_env_variables() -> dict:
     required = {
         "fred_api_key": "FRED_API_KEY",
         "huggingface_api_token": "HUGGINGFACE_API_TOKEN",
+        "groq_api_key": "GROQ_API_KEY",
     }
 
     result = {}

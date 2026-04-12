@@ -1,12 +1,12 @@
 """LLM inference module for the Finance Intelligence Platform.
 
-Wraps the HuggingFace Inference API to provide text generation for the
+Wraps the Groq API to provide fast text generation for the
 retrieval-augmented generation (RAG) pipeline. Prompt construction and
 answer generation are kept separate so each concern can be tested and
 swapped independently.
 """
 
-from huggingface_hub import InferenceClient
+from groq import Groq
 
 from utils.helpers import load_config, load_env_variables
 from utils.logger import get_logger
@@ -19,38 +19,38 @@ _FALLBACK_RESPONSE = (
 )
 
 
-def initialize_llm_client() -> InferenceClient:
-    """Initialise and return a HuggingFace InferenceClient.
+def initialize_llm_client() -> Groq:
+    """Initialise and return a Groq API client.
 
-    Loads the API token from the ``.env`` file and the target model name
-    from ``config/config.yaml``, then constructs an authenticated
-    ``InferenceClient`` pointed at that model.
+    Loads the Groq API key from the ``.env`` file and the target model
+    name from ``config/config.yaml``, then constructs an authenticated
+    ``Groq`` client.
 
     Returns:
-        InferenceClient: Authenticated client ready for text-generation
-            calls against the configured model.
+        Groq: Authenticated client ready for chat completion calls
+            against the configured model.
 
     Raises:
-        ValueError: If the ``HUGGINGFACE_API_TOKEN`` environment variable
-            is missing or empty.
+        ValueError: If the ``GROQ_API_KEY`` environment variable is
+            missing or empty.
         FileNotFoundError: If ``config/config.yaml`` cannot be found.
 
     Example:
         >>> client = initialize_llm_client()
         >>> type(client)
-        <class 'huggingface_hub.inference._client.InferenceClient'>
+        <class 'groq.Groq'>
     """
     env = load_env_variables()
     config = load_config("config/config.yaml")
 
     model_name = config["model"]["llm_model"]
-    token = env["huggingface_api_token"]
+    api_key = env["groq_api_key"]
 
-    logger.info("Initialising InferenceClient with model '%s'.", model_name)
+    logger.info("Initialising Groq client with model '%s'.", model_name)
 
-    client = InferenceClient(model=model_name, token=token)
+    client = Groq(api_key=api_key)
 
-    logger.info("InferenceClient ready.")
+    logger.info("Groq client ready.")
     return client
 
 
@@ -132,20 +132,20 @@ def build_rag_prompt(question: str, context_chunks: list[str]) -> str:
 
 
 def generate_answer(
-    client: InferenceClient,
+    client: Groq,
     prompt: str,
     max_tokens: int = 512,
 ) -> str:
-    """Call the HuggingFace Inference API and return the generated answer.
+    """Call the Groq API and return the generated answer.
 
-    Sends ``prompt`` to the model via ``client.text_generation`` and
-    returns the stripped response text. If the API call raises any
+    Sends ``prompt`` to the model via ``client.chat.completions.create``
+    and returns the stripped response text. If the API call raises any
     exception (network error, rate limit, model unavailable), the error
     is logged and a safe fallback string is returned so the application
     remains functional.
 
     Args:
-        client (InferenceClient): Authenticated client as returned by
+        client (Groq): Authenticated client as returned by
             :func:`initialize_llm_client`.
         prompt (str): Fully assembled prompt string as returned by
             :func:`build_rag_prompt`.
@@ -167,18 +167,21 @@ def generate_answer(
     """
     logger.info("Sending prompt to LLM. max_tokens=%d.", max_tokens)
 
+    config = load_config("config/config.yaml")
+    model_name = config["model"]["llm_model"]
+
     try:
-        response = client.text_generation(
-            prompt,
-            max_new_tokens=max_tokens,
+        response = client.chat.completions.create(
+            model=model_name,
+            messages=[{"role": "user", "content": prompt}],
+            max_tokens=max_tokens,
             # temperature=0.1 keeps the model close to its highest-probability
             # token predictions, producing factual, consistent answers.
             # Higher values (e.g. 0.8) increase creativity but risk the model
             # fabricating financial figures — unacceptable for this use case.
             temperature=0.1,
-            do_sample=True,
         )
-        answer = response.strip()
+        answer = response.choices[0].message.content.strip()
 
     except Exception as exc:  # noqa: BLE001
         logger.error(
