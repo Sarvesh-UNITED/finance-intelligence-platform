@@ -1,0 +1,33 @@
+# Virtual environments — can be hundreds of MB and must not override the
+# dependencies installed inside the image by pip.
+venv/
+env/
+.venv/
+
+# Python bytecode — regenerated automatically inside the container.
+__pycache__/
+*.pyc
+*.pyo
+
+# Secrets — never bake API keys into the image; they are injected at
+# runtime via env_file in docker-compose.yml.
+.env
+
+# Git history — not needed at runtime and adds unnecessary image size.
+.git/
+.gitignore
+
+# Databases and vector stores — these are runtime artefacts mounted via
+# volumes. Including them would bloat the image and shadow the volume mount.
+*.db
+*.sqlite3
+data/processed/
+
+# Logs — runtime artefacts mounted via volumes.
+logs/
+
+# IDE and OS metadata.
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

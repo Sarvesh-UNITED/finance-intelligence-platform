@@ -1,0 +1,46 @@
+# =============================================================================
+# Finance Intelligence Platform — Docker Compose
+# =============================================================================
+
+services:
+
+  # ---------------------------------------------------------------------------
+  # finance-platform: the single application service. Runs the Streamlit
+  # dashboard which also drives the ingestion, transformation, embedding, and
+  # RAG pipeline via the sidebar controls.
+  # ---------------------------------------------------------------------------
+  finance-platform:
+
+    # Build the image from the Dockerfile in the current directory.
+    build: .
+
+    # Map host port 8501 to container port 8501 so the dashboard is reachable
+    # at http://localhost:8501 on the host machine.
+    ports:
+      - "8501:8501"
+
+    # ---------------------------------------------------------------------------
+    # Volumes — bind-mount host directories into the container so that data
+    # written by the pipeline (DuckDB, ChromaDB, logs) survives container
+    # restarts and is directly accessible on the host for inspection.
+    # ---------------------------------------------------------------------------
+    volumes:
+      # Persists DuckDB database (data/processed/finance.db) and ChromaDB
+      # vector store (data/processed/chroma_db) across container restarts.
+      - ./data:/app/data
+
+      # Persists rotating log files (logs/app.log and backups) so they are
+      # available on the host without exec-ing into the container.
+      - ./logs:/app/logs
+
+    # ---------------------------------------------------------------------------
+    # Environment variables — loaded from the .env file in the project root.
+    # Provides FRED_API_KEY, HUGGINGFACE_API_TOKEN, and GROQ_API_KEY to the
+    # application without baking secrets into the image.
+    # ---------------------------------------------------------------------------
+    env_file:
+      - .env
+
+    # Restart the container automatically unless it was explicitly stopped by
+    # the user (e.g. docker compose stop). Handles crashes and host reboots.
+    restart: unless-stopped
